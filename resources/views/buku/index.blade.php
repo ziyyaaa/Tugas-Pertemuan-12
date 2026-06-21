@@ -8,9 +8,14 @@
         <i class="bi bi-book"></i>
         Daftar Buku
     </h1>
-    <a href="{{ route('buku.create') }}" class="btn btn-primary">
-        <i class="bi bi-plus-circle"></i> Tambah Buku
-    </a>
+    <div class="d-flex gap-2">
+            <a href="{{ route('buku.export') }}" class="btn btn-success">
+                <i class="bi bi-download"></i> Export CSV
+            </a>
+            <a href="{{ route('buku.create') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Tambah Buku
+            </a>
+    </div>
 </div>
  
 {{-- Statistik Cards --}}
@@ -64,116 +69,116 @@
     </div>
 </div>
  
-{{-- Filter Kategori --}}
-<div class="card mb-4">
+{{-- Form Search & Filter Advanced --}}
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-light fw-bold text-secondary">
+    </div>
     <div class="card-body">
-        <h6 class="card-title">
-            <i class="bi bi-funnel"></i> Filter Kategori:
-        </h6>
-        <div class="btn-group" role="group">
-            <a href="{{ route('buku.index') }}" class="btn btn-sm {{ !isset($kategori) ? 'btn-primary' : 'btn-outline-primary' }}">
-                Semua
-            </a>
-            <a href="{{ route('buku.kategori', 'Programming') }}" class="btn btn-sm {{ isset($kategori) && $kategori == 'Programming' ? 'btn-primary' : 'btn-outline-primary' }}">
-                Programming
-            </a>
-            <a href="{{ route('buku.kategori', 'Database') }}" class="btn btn-sm {{ isset($kategori) && $kategori == 'Database' ? 'btn-primary' : 'btn-outline-primary' }}">
-                Database
-            </a>
-            <a href="{{ route('buku.kategori', 'Web Design') }}" class="btn btn-sm {{ isset($kategori) && $kategori == 'Web Design' ? 'btn-primary' : 'btn-outline-primary' }}">
-                Web Design
-            </a>
-            <a href="{{ route('buku.kategori', 'Networking') }}" class="btn btn-sm {{ isset($kategori) && $kategori == 'Networking' ? 'btn-primary' : 'btn-outline-primary' }}">
-                Networking
-            </a>
-            <a href="{{ route('buku.kategori', 'Data Science') }}" class="btn btn-sm {{ isset($kategori) && $kategori == 'Data Science' ? 'btn-primary' : 'btn-outline-primary' }}">
-                Data Science
-            </a>
-        </div>
+        <form action="{{ route('buku.search') }}" method="GET">
+            <div class="row g-3">
+                {{-- Input Keyword --}}
+                <div class="col-md-4">
+                    <label class="form-label small text-muted fw-bold">Kata Kunci</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="keyword" class="form-control" placeholder="Cari judul, pengarang, penerbit..." value="{{ request('keyword') }}">
+                    </div>
+                </div>
+
+                {{-- Dropdown Kategori --}}
+                <div class="col-md-3">
+                    <label class="form-label small text-muted fw-bold">Kategori</label>
+                    <select name="kategori" class="form-select">
+                        <option value="">Semua Kategori</option>
+                        <option value="Programming" {{ request('kategori') == 'Programming' ? 'selected' : '' }}>Programming</option>
+                        <option value="Database" {{ request('kategori') == 'Database' ? 'selected' : '' }}>Database</option>
+                        <option value="Web Design" {{ request('kategori') == 'Web Design' ? 'selected' : '' }}>Web Design</option>
+                        <option value="Networking" {{ request('kategori') == 'Networking' ? 'selected' : '' }}>Networking</option>
+                        <option value="Data Science" {{ request('kategori') == 'Data Science' ? 'selected' : '' }}>Data Science</option>
+                    </select>
+                </div>
+
+                {{-- Dropdown Tahun Terbit --}}
+                <div class="col-md-2">
+                    <label class="form-label small text-muted fw-bold">Tahun</label>
+                    <select name="tahun" class="form-select">
+                        <option value="">Semua</option>
+                        @foreach($listTahun ?? [] as $thn)
+                            <option value="{{ $thn }}" {{ request('tahun') == $thn ? 'selected' : '' }}>{{ $thn }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                {{-- Dropdown Status Ketersediaan --}}
+                <div class="col-md-3">
+                    <label class="form-label small text-muted fw-bold">Status Stok</label>
+                    <select name="status" class="form-select">
+                        <option value="">Semua Status</option>
+                        <option value="tersedia" {{ request('status') == 'tersedia' ? 'selected' : '' }}>Tersedia</option>
+                        <option value="habis" {{ request('status') == 'habis' ? 'selected' : '' }}>Habis</option>
+                    </select>
+                </div>
+            </div>
+
+            {{-- Tombol Aksi --}}
+            <div class="d-flex justify-content-end gap-2 mt-3 pt-2 border-top">
+                @if(request()->hasAny(['keyword', 'kategori', 'tahun', 'status']))
+                    <a href="{{ route('buku.index') }}" class="btn btn-sm btn-outline-secondary d-flex align-items-center">
+                        <i class="bi bi-x-circle me-1"></i> Reset Filter
+                    </a>
+                @endif
+                <button type="submit" class="btn btn-sm btn-primary d-flex align-items-center">
+                    <i class="bi bi-filter me-1"></i> Terapkan Filter
+                </button>
+            </div>
+        </form>
     </div>
 </div>
  
-{{-- Daftar Buku --}}
-@forelse ($bukus as $buku)
-    <div class="card mb-3">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-2 text-center">
-                    <i class="bi bi-book text-primary" style="font-size: 4rem;"></i>
-                    <div class="mt-2">
-                        <span class="badge bg-{{ $buku->kategori == 'Programming' ? 'primary' : ($buku->kategori == 'Database' ? 'success' : ($buku->kategori == 'Web Design' ? 'info' : ($buku->kategori == 'Networking' ? 'warning' : 'danger'))) }}">
-                            {{ $buku->kategori }}
-                        </span>
-                    </div>
+{{-- Form Bulk Delete --}}
+<form action="{{ route('buku.bulk-delete') }}" method="POST" id="form-bulk-delete">
+    @csrf
+
+    @if ($bukus->count() > 0)
+        {{-- Bar Kontrol Massal (Select All & Tombol Delete Massal) --}}
+        <div class="card card-body bg-light mb-3 shadow-sm py-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="form-check">
+                    {{-- Spesifikasi: Select All Checkbox --}}
+                    <input class="form-check-input border-secondary" type="checkbox" id="select-all">
+                    <label class="form-check-label fw-bold text-secondary" for="select-all">
+                        Pilih Semua Buku
+                    </label>
                 </div>
-                
-                <div class="col-md-7">
-                    <h5 class="card-title">
-                        <a href="{{ route('buku.show', $buku->id) }}" class="text-decoration-none">
-                            {{ $buku->judul }}
-                        </a>
-                    </h5>
-                    
-                    <p class="card-text text-muted mb-2">
-                        <i class="bi bi-person"></i> {{ $buku->pengarang }} | 
-                        <i class="bi bi-building"></i> {{ $buku->penerbit }} | 
-                        <i class="bi bi-calendar"></i> {{ $buku->tahun_terbit }}
-                    </p>
-                    
-                    @if ($buku->isbn)
-                        <p class="card-text small text-muted mb-1">
-                            <i class="bi bi-upc"></i> ISBN: {{ $buku->isbn }}
-                        </p>
-                    @endif
-                    
-                    @if ($buku->deskripsi)
-                        <p class="card-text">
-                            {{ Str::limit($buku->deskripsi, 150) }}
-                        </p>
-                    @endif
-                </div>
-                
-                <div class="col-md-3 text-end">
-                    <h4 class="text-primary mb-2">
-                        {{ $buku->harga_format }}
-                    </h4>
-                    
-                    <div class="mb-3">
-                        @if ($buku->stok > 0)
-                            <span class="badge bg-success">
-                                <i class="bi bi-check-circle"></i> Tersedia
-                            </span>
-                            <div class="text-muted small mt-1">
-                                Stok: {{ $buku->stok }} buku
-                            </div>
-                        @else
-                            <span class="badge bg-danger">
-                                <i class="bi bi-x-circle"></i> Habis
-                            </span>
-                        @endif
-                    </div>
-                    
-                    <div class="btn-group-vertical d-grid gap-2">
-                        <a href="{{ route('buku.show', $buku->id) }}" class="btn btn-sm btn-info text-white">
-                            <i class="bi bi-eye"></i> Detail
-                        </a>
-                        <a href="{{ route('buku.edit', $buku->id) }}" class="btn btn-sm btn-warning">
-                            <i class="bi bi-pencil"></i> Edit
-                        </a>
-                    </div>
-                </div>
+                <button type="button" id="btn-bulk-delete" class="btn btn-sm btn-danger px-3 shadow-sm">
+                    <i class="bi bi-trash-fill"></i> Hapus Sekaligus
+                </button>
             </div>
         </div>
-    </div>
-@empty
-    <div class="alert alert-info">
-        <i class="bi bi-info-circle"></i>
-        Tidak ada data buku
-        @isset($kategori)
-            dengan kategori <strong>{{ $kategori }}</strong>
-        @endisset
-    </div>
-@endforelse
+    @endif
+
+    {{-- Daftar Buku Menggunakan Reusable Component --}}
+    @forelse ($bukus as $buku)
+        {{-- Kita bungkus card ke dalam container flexbox agar checkbox berdampingan rapi --}}
+        <div class="d-flex align-items-center mb-3 group-checkbox-card">
+            <div class="me-3 ps-2">
+                {{-- Spesifikasi: Checkbox Individual --}}
+                <input type="checkbox" name="buku_ids[]" value="{{ $buku->id }}" class="form-check-input border-primary p-2 shadow-sm">
+            </div>
+            <div class="flex-grow-1">
+                <x-buku-card :buku="$buku" :show-actions="true" />
+            </div>
+        </div>
+    @empty
+        <div class="alert alert-info shadow-sm border-0">
+            <i class="bi bi-info-circle-fill"></i>
+            Tidak ada data buku
+            @isset($kategori)
+                dengan kategori <strong>{{ $kategori }}</strong>
+            @endisset
+        </div>
+    @endforelse
+</form>
  
 @if ($bukus->count() > 0)
     <div class="text-center mt-4">
@@ -186,3 +191,48 @@
     </div>
 @endif
 @endsection
+
+@push('scripts')
+<script>
+    // Script Select All
+    document.getElementById('select-all').addEventListener('change', function() {
+        document.querySelectorAll('input[name="buku_ids[]"]').forEach(cb => {
+            cb.checked = this.checked;
+        });
+    });
+
+    document.getElementById('btn-bulk-delete').addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Memeriksa apakah ada buku yang dicentang
+        const checkedBoxes = document.querySelectorAll('input[name="buku_ids[]"]:checked');
+        const form = document.getElementById('form-bulk-delete');
+        
+        if (checkedBoxes.length === 0) {
+            Swal.fire({
+                title: 'Peringatan',
+                text: 'Silakan pilih minimal satu buku yang ingin dihapus!',
+                icon: 'warning',
+                confirmButtonColor: '#3085d6',
+            });
+            return;
+        }
+
+        // Tampilkan SweetAlert jika ada buku yang dipilih
+        Swal.fire({
+            title: 'Konfirmasi Hapus Massal',
+            text: `Apakah Anda yakin ingin menghapus ${checkedBoxes.length} buku yang dipilih sekaligus?`,
+            icon: 'warning', 
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Ya, Hapus Semua!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit(); // Eksekusi submit form ke controller jika user memilih "Ya"
+            }
+        });
+    });
+</script>
+@endpush
